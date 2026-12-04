@@ -9,7 +9,7 @@ import {
   TITLE_MAX,
   type PreparedAttachment,
 } from "../../lib/issues";
-import { PROJECTS, PROJECT_SLUGS, parseProject, type Project } from "../../lib/projects";
+import { PROJECTS, REPORTABLE_SLUGS, isReportable, type Project } from "../../lib/projects";
 import { FORM_ISSUE_TYPES, type IssueType } from "../../lib/status";
 import { AttachmentField } from "./AttachmentField";
 import { useSubmitIssue } from "./useSubmitIssue";
@@ -22,7 +22,12 @@ export function NewIssueForm() {
   // The project arrives pre-selected from the origin site's "Reportar" link.
   // The query parameter and the field ids are public, so they keep their
   // spelling.
-  const [project, setProject] = useState<Project>(parseProject(params.get("projeto")) ?? "simulador");
+  //
+  // `isReportable` and not `parseProject`: a retired project still parses, and a
+  // "Reportar" link left behind on a site we no longer deploy would otherwise
+  // pre-select a project the field cannot show, submitting it blind.
+  const raw = params.get("projeto");
+  const [project, setProject] = useState<Project>(isReportable(raw) ? raw : "simulador");
   const [type, setType] = useState<IssueType>("bug");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -47,7 +52,7 @@ export function NewIssueForm() {
           onChange={(e) => setProject(e.target.value as Project)}
           required
         >
-          {PROJECT_SLUGS.map((slug) => (
+          {REPORTABLE_SLUGS.map((slug) => (
             <option key={slug} value={slug}>
               {PROJECTS[slug].name} — {PROJECTS[slug].description}
             </option>

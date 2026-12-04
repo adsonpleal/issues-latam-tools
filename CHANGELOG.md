@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.13.0
+
+- **`mercado` can no longer be reported, and its cards stay.** The market tool
+  was retired -- the official site put Cloudflare's bot protection in front of
+  the market, which made the price scraping it rested on impossible -- so the
+  "Qual ferramenta?" field stops offering it. It stops there: the slug remains in
+  `PROJECTS`, because `isProject` is what lets `src/lib/issues.ts` parse a card at
+  all, and dropping it would take the four `mercado` cards off the board rather
+  than retire the project. They still show, still filter and still link. A
+  `?projeto=mercado` on the form's own URL -- the shape of the "Reportar" link the
+  market site used to carry -- now falls back to `simulador` instead of
+  pre-selecting a project the field cannot show.
+- The flag is `reportable: false` on the project itself, read by
+  `REPORTABLE_SLUGS`. A project that does not say otherwise is reportable, so
+  adding one needs nothing new, and retiring the next one is one line.
+
 ## 1.12.0
 
 - **The triage queue reads `backlog`, and never `reportado`.** A card from the

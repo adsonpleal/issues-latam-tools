@@ -10,6 +10,7 @@ import { CommentList } from "../ticket/CommentList";
 import {
   CommentForm,
   EditForm,
+  ReportContextLine,
   useContact,
   type EditableFields,
 } from "./IssueActions";
@@ -79,6 +80,7 @@ export function IssuePanel({ issue, onClose, onComment, onEdit }: Props) {
           <p className="linha-contato">
             <strong>{t.contactLabel}:</strong> {contact ?? t.noContact}
           </p>
+          <ReportContextLine issue={issue} />
           <button type="button" className="botao botao-pequeno" onClick={() => setEditing(true)}>
             {t.edit}
           </button>

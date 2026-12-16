@@ -297,12 +297,41 @@ service cloud.firestore {
       match /privado/{docId} {
         allow read: if isAdmin();
 
-        allow create: if request.resource.data.keys().hasOnly(['contato', 'criadoEm'])
-                      && request.resource.data.keys().hasAll(['contato', 'criadoEm'])
-                      && request.resource.data.contato is string
-                      && request.resource.data.contato.size() > 0
-                      && request.resource.data.contato.size() <= 120
-                      && request.resource.data.criadoEm == request.time;
+        allow create: if docId == 'contexto'
+                      ? isReportContext(request.resource.data)
+                      : isContact(request.resource.data);
+
+        // What comes along with a report by itself: the visitor's id in the analytics and the
+        // share link of the build that was open. The admin clicks one and the triage agents read
+        // both, so each is pinned to a shape that can carry nothing else -- no free text.
+        //
+        // Only within the card's first minute, and `create` never overwrites: otherwise anybody
+        // could pin a build of their own to somebody else's old card, whose id is public.
+        // (The length is checked apart because RE2 refuses a {1,8192} repetition.)
+        function isReportContext(d) {
+          return d.keys().hasOnly(['visitorId', 'buildUrl', 'criadoEm'])
+                 && d.keys().hasAll(['criadoEm'])
+                 && d.keys().hasAny(['visitorId', 'buildUrl'])
+                 && (!d.keys().hasAny(['visitorId'])
+                     || (d.visitorId is string
+                         && d.visitorId.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')))
+                 && (!d.keys().hasAny(['buildUrl'])
+                     || (d.buildUrl is string
+                         && d.buildUrl.size() <= 8300
+                         && d.buildUrl.matches('^https://simulador[.]latam-tools[.]com[.]br/s/[A-Za-z0-9.$-]+/$')))
+                 && d.criadoEm == request.time
+                 && request.time < get(/databases/$(database)/documents/issues/$(issueId))
+                                     .data.criadoEm + duration.value(1, 'm');
+        }
+
+        function isContact(d) {
+          return d.keys().hasOnly(['contato', 'criadoEm'])
+                 && d.keys().hasAll(['contato', 'criadoEm'])
+                 && d.contato is string
+                 && d.contato.size() > 0
+                 && d.contato.size() <= 120
+                 && d.criadoEm == request.time;
+        }
 
         allow update, delete: if false;
       }

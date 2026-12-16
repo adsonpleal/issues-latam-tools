@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.14.0
+
+- **A report brings its own context.** The simulator's "Reportar" link hands over
+  the build that was open, and the card keeps it together with the visitor's id
+  in the analytics, in `issues/{id}/privado/contexto`. Only the admin reads it:
+  the panel and the card's page gain "Abrir a build" and "O que fez antes". The
+  form tells the reporter that the build goes along.
+- The rule pins both fields to an exact shape, since one becomes a link and both
+  reach the triage agents, and only takes them within the card's first minute, so
+  nobody can attach a build to somebody else's card. **The rules are deployed by
+  hand** (`firebase deploy --only firestore:rules`); until then the context is
+  refused and the report goes through without it.
+- **`triage context <id>`** gives an agent the build and the reporter's last day
+  on the sites. No person reads those events before an agent does, so each one
+  goes through `screenForInjection` and loses its text if it trips a rule.
+- The shared analytics script and its cookie notice.
+
 ## 1.13.0
 
 - **`mercado` can no longer be reported, and its cards stay.** The market tool

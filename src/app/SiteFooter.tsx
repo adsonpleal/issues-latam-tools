@@ -24,6 +24,11 @@ export function SiteFooter() {
         </a>
         .
       </p>
+      <p>
+        <a href="https://latam-tools.com.br/privacidade" target="_blank" rel="noopener noreferrer">
+          {t.privacy}
+        </a>
+      </p>
     </footer>
   );
 }

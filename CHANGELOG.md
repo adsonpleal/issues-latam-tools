@@ -16,6 +16,9 @@
   on the sites. No person reads those events before an agent does, so each one
   goes through `screenForInjection` and loses its text if it trips a rule.
 - The shared analytics script and its cookie notice.
+- **The footer stays in sight, on one short line.** It sat after the last card, so
+  with 336 of them in "Resolvido" nobody ever reached it. It is now stuck to the
+  bottom of the window the way the top bar is to the top.
 
 ## 1.13.0
 

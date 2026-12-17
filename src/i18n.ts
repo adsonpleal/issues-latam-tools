@@ -157,9 +157,7 @@ export const t = {
   traitsFromForm: "informados por quem gravou",
 
   // The footer
-  moreTools: "Veja mais ferramentas em",
-  joinDiscord: "Entre no nosso",
-  openSource: "Projeto open source no",
+  moreTools: "Mais ferramentas",
   privacy: "Privacidade e cookies",
 } as const;
 

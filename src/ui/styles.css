@@ -1004,6 +1004,46 @@ input[type="file"]::file-selector-button {
   color: var(--accent);
 }
 
+/* --- Aviso de cookies ---------------------------------------------------- */
+
+/* O aviso vem do lt.js, igual para todos os sites; aqui ele veste a roupa deste.
+   Fica acima do rodapé preso, e os dois botões são o `.botao` comum: recusar
+   tem que ser tão visível quanto aceitar. */
+lt-consent::part(box) {
+  bottom: 3rem;
+  max-width: 34rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--raio);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+
+lt-consent::part(link) {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+lt-consent::part(link):hover {
+  text-decoration: underline;
+}
+
+lt-consent::part(button) {
+  min-height: 0;
+  padding: 0.4rem 0.9rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--raio);
+  color: var(--fg);
+  font-weight: 400;
+}
+
+lt-consent::part(button):hover {
+  background: var(--bg-inset);
+}
+
 @media (max-width: 640px) {
   .conteudo {
     padding: 0.85rem;

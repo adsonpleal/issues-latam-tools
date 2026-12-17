@@ -7,6 +7,9 @@ dist/
 # Briefings para os projetos irmaos: uso interno, nao vao para o repositorio.
 prompts/
 
+# Contato de quem reportou pelas planilhas: este repositorio e publico.
+*.local.json
+
 # Chave de service account: nunca commitar.
 service-account*.json
 *-firebase-adminsdk-*.json

@@ -10,6 +10,9 @@
 // that nobody needs the spreadsheets any more, and this script stands as
 // documentation of where the data came from.
 //
+// Contacts never go in that file, which is public: they are written to
+// data/seed-contacts.local.json, which git ignores, whatever --out says.
+//
 // The keys it writes are data/seed-issues.json's own and are spelled the way
 // they are stored; `--saida` still works beside `--out` because that is what
 // the README says to type.
@@ -18,6 +21,8 @@
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+
+import { CONTACTS_PATH, SEED_PATH, splitContacts } from "./seed-files.mjs";
 
 const SHEETS = {
   simulador: "1mWGbu4CpMYPnPfipjNfmD37u7xutvurPd_CeE-O67vw",
@@ -34,7 +39,7 @@ const outputPath = (() => {
     const i = process.argv.indexOf(flag);
     if (i > -1) return process.argv[i + 1];
   }
-  return "data/seed-issues.json";
+  return SEED_PATH;
 })();
 
 // --- CSV -------------------------------------------------------------------
@@ -442,8 +447,14 @@ const items = raw.map((i) => {
   };
 });
 
-mkdirSync(dirname(outputPath), { recursive: true });
-writeFileSync(outputPath, `${JSON.stringify(items, null, 2)}\n`, "utf8");
+const { publicItems, contacts } = splitContacts(items);
+for (const [path, content] of [
+  [outputPath, publicItems],
+  [CONTACTS_PATH, contacts],
+]) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${JSON.stringify(content, null, 2)}\n`, "utf8");
+}
 
 const byProject = {};
 const byStatus = {};
@@ -452,5 +463,6 @@ for (const i of items) {
   byStatus[i.status] = (byStatus[i.status] ?? 0) + 1;
 }
 console.log(`${items.length} items -> ${outputPath}`);
+console.log(`${Object.keys(contacts).length} contacts -> ${CONTACTS_PATH}`);
 console.log("by project:", byProject);
 console.log("by status: ", byStatus);

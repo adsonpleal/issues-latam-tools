@@ -2,6 +2,11 @@
 // Loads data/seed-issues.json into Firestore. Idempotent: running it again
 // neither duplicates anything nor undoes triage already done by hand.
 //
+// Contacts come from data/seed-contacts.local.json, which git ignores, when this
+// machine has it. Without it the contacts already in Firestore stay as they are,
+// --force included: they live in a subdocument, which a write to the card does
+// not touch, and nothing here deletes.
+//
 //   node tools/seed.mjs --dry-run
 //   node tools/seed.mjs
 //   node tools/seed.mjs --force            # overwrites what is already there
@@ -20,6 +25,7 @@
 import { readFileSync } from "node:fs";
 
 import { accessToken } from "./credential.mjs";
+import { readContacts, SEED_PATH } from "./seed-files.mjs";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
@@ -55,6 +61,7 @@ function validate(item, i) {
   if (typeof item.arquivado !== "boolean") throw new Error(fail("`arquivado` must be a boolean"));
   if (!Number.isInteger(item.upvotes) || item.upvotes < 0) throw new Error(fail("invalid upvotes"));
   if (Number.isNaN(Date.parse(item.criadoEm))) throw new Error(fail("invalid criadoEm"));
+  if ("contato" in item) throw new Error(fail("`contato` does not belong in a public file"));
 }
 
 // --- REST encoding ---------------------------------------------------------
@@ -66,13 +73,17 @@ const ts = (v) => ({ timestampValue: new Date(v).toISOString() });
 
 // --- The load --------------------------------------------------------------
 
-const items = JSON.parse(readFileSync("data/seed-issues.json", "utf8"));
+const items = JSON.parse(readFileSync(SEED_PATH, "utf8"));
 items.forEach(validate);
+const contacts = readContacts();
 
 const ids = new Set();
 for (const i of items) {
   if (ids.has(i.id)) throw new Error(`duplicate id: ${i.id}`);
   ids.add(i.id);
+}
+for (const id of Object.keys(contacts)) {
+  if (!ids.has(id)) throw new Error(`contact for an id that is not in the seed: ${id}`);
 }
 
 console.log(`${items.length} items validated, project ${projectId}${dryRun ? " (dry-run)" : ""}`);
@@ -85,7 +96,7 @@ if (dryRun) {
   }
   console.log("distribution:", byStatus);
   console.log(`comments to create: ${items.filter((i) => i.nota).length}`);
-  console.log(`private contacts to create: ${items.filter((i) => i.contato).length}`);
+  console.log(`private contacts to create: ${Object.keys(contacts).length}`);
   process.exit(0);
 }
 
@@ -142,12 +153,13 @@ for (const item of items) {
   }
   created++;
 
-  if (item.contato) {
+  const contact = contacts[item.id];
+  if (contact) {
     // A subdocument only the admin reads. Whoever filled in the spreadsheet
     // answered a private form and never agreed to have an e-mail or Discord
     // handle published.
     const c = await write(`issues/${item.id}/privado/contato`, {
-      contato: str(item.contato),
+      contato: str(contact),
       criadoEm: ts(item.criadoEm),
     });
     if (!c.ok) console.error(`contact of ${item.id}: ${c.body.slice(0, 120)}`);

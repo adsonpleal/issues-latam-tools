@@ -408,6 +408,11 @@ estão em `.agents/skills/deploy/SKILL.md`.
 
 `data/seed-issues.json` é a fonte da verdade do que veio do mundo antigo.
 
+O contato de quem reportou **não** fica nesse arquivo, que é público: o import o
+grava em `data/seed-contacts.local.json`, ignorado pelo git, e o seed o lê se ele
+existir. Sem ele, o seed roda igual e não mexe nos contatos que já estão no
+Firestore, nem com `--force`.
+
 ```bash
 npm run import     # relê as planilhas + o Firestore do recap e regenera o JSON
 npm run seed -- --dry-run

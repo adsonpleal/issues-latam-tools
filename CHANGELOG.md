@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.14.1
+
+- **The seed file no longer carries contacts.** `data/seed-issues.json` is
+  public, and the same field is admin-only in the app. The importer now writes
+  contacts to `data/seed-contacts.local.json`, which git ignores, and the seed
+  reads that file when the machine has it.
+- The seed refuses a `contato` in the committed file, and a test fails CI if one
+  comes back. Running the seed without the private file leaves the contacts
+  already in Firestore alone, `--force` included.
+
 ## 1.14.0
 
 - **A report brings its own context.** The simulator's "Reportar" link hands over

@@ -49,6 +49,8 @@ export const t = {
   fieldDetails: "Detalhes",
   fieldDetailsPlaceholder:
     "O que você fez, o que aconteceu e o que você esperava que acontecesse. Se tiver um link do build ou do replay, cole aqui.",
+  buildAttached:
+    "O link da build que estava aberta no simulador vai junto, para facilitar o teste. Ele não aparece no quadro.",
   fieldNick: "Seu nick (opcional)",
   fieldNickHelp:
     "Aparece publicamente no card e nas novidades, como crédito. Deixe em branco se preferir não aparecer.",
@@ -106,6 +108,9 @@ export const t = {
   edit: "Editar",
   contactLabel: "Contato de quem reportou",
   noContact: "Sem contato informado.",
+  contextLabel: "Junto com o relato",
+  contextBuild: "Abrir a build",
+  contextTimeline: "O que fez antes",
 
   // Recordings from "Ajude o simulador a acertar as contas"
   recordingsTitle: "Gravações do simulador",
@@ -152,9 +157,8 @@ export const t = {
   traitsFromForm: "informados por quem gravou",
 
   // The footer
-  moreTools: "Veja mais ferramentas em",
-  joinDiscord: "Entre no nosso",
-  openSource: "Projeto open source no",
+  moreTools: "Mais ferramentas",
+  privacy: "Privacidade e cookies",
 } as const;
 
 export const STATUS_LABEL: Record<Column, string> = {

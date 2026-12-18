@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 
 import { TYPE_LABEL, t } from "../../i18n";
 import type { PreparedAttachment } from "../../lib/attachments";
-import { getContact, type Issue } from "../../lib/issues";
+import { getContact, getReportContext, type Issue } from "../../lib/issues";
 import { PROJECTS, PROJECT_SLUGS, type Project } from "../../lib/projects";
+import type { ReportContext } from "../../lib/report-context";
 import { ISSUE_TYPES, type IssueType } from "../../lib/status";
 import { AttachmentField } from "../submit/AttachmentField";
 
@@ -33,6 +34,50 @@ export function useContact(issueId: string): string | null {
   }, [issueId]);
 
   return contact;
+}
+
+/**
+ * The build and the visitor that came with the report. Nothing is drawn when neither did, which
+ * is every card from before this existed and every reporter who refused the cookie notice.
+ */
+export function ReportContextLine({ issue }: { issue: Issue }) {
+  const [context, setContext] = useState<ReportContext>({});
+
+  useEffect(() => {
+    let stale = false;
+    setContext({});
+    getReportContext(issue.id)
+      .then((c) => !stale && setContext(c))
+      .catch(() => undefined);
+    return () => {
+      stale = true;
+    };
+  }, [issue.id]);
+
+  const { buildUrl, visitorId } = context;
+  if (!buildUrl && !visitorId) return null;
+  // Five minutes past the report, so that the submission itself is the end of the story.
+  const until = issue.createdAt ? `?ate=${issue.createdAt.getTime() + 300_000}` : "";
+  return (
+    <p className="linha-contato">
+      <strong>{t.contextLabel}:</strong>{" "}
+      {buildUrl && (
+        <a href={buildUrl} target="_blank" rel="noopener noreferrer">
+          {t.contextBuild}
+        </a>
+      )}
+      {buildUrl && visitorId && " · "}
+      {visitorId && (
+        <a
+          href={`https://analytics.latam-tools.com.br/visitante/${encodeURIComponent(visitorId)}${until}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t.contextTimeline}
+        </a>
+      )}
+    </p>
+  );
 }
 
 type EditProps = {

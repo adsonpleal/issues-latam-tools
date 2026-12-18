@@ -20,6 +20,7 @@ import {
 import { ATTACHMENTS_MAX, uploadAttachment, type PreparedAttachment } from "./attachments";
 import { getDb } from "./firebase";
 import type { Project } from "./projects";
+import { isBuildUrl, type ReportContext } from "./report-context";
 import { isProject } from "./projects";
 import type { Column, Status, IssueType } from "./status";
 import { isStatus, isIssueType } from "./status";
@@ -184,6 +185,8 @@ export type NewIssue = {
   contact?: string;
   /** Already shrunk and validated by the form. */
   attachments?: PreparedAttachment[];
+  /** The visitor and the build, for triage -- also private, also never shown. */
+  context?: ReportContext;
 };
 
 export async function createIssue(data: NewIssue): Promise<string> {
@@ -216,6 +219,18 @@ export async function createIssue(data: NewIssue): Promise<string> {
   // invisible bytes, impossible to clean up.
   const ref = doc(collection(db, "issues"));
   await setDoc(ref, payload);
+
+  // Right after the card and before the attachments: the rule only takes it in the card's first
+  // minute, and five replays on a slow connection can outlast that. Losing it must not lose the
+  // report.
+  const { visitorId, buildUrl } = data.context ?? {};
+  if (visitorId || buildUrl) {
+    await setDoc(doc(db, "issues", ref.id, "privado", "contexto"), {
+      ...(visitorId ? { visitorId } : {}),
+      ...(buildUrl ? { buildUrl } : {}),
+      criadoEm: serverTimestamp(),
+    }).catch(() => undefined);
+  }
 
   for (const attachment of attachments) {
     await uploadAttachment(
@@ -326,4 +341,15 @@ export async function getContact(issueId: string): Promise<string | null> {
   const snap = await getDoc(doc(getDb(), "issues", issueId, "privado", "contato"));
   const v = snap.exists() ? snap.data()["contato"] : null;
   return typeof v === "string" ? v : null;
+}
+
+/** What came along with the report. Only the admin can read it -- the rule refuses the rest. */
+export async function getReportContext(issueId: string): Promise<ReportContext> {
+  const snap = await getDoc(doc(getDb(), "issues", issueId, "privado", "contexto"));
+  const d = snap.exists() ? snap.data() : {};
+  return {
+    ...(typeof d["visitorId"] === "string" ? { visitorId: d["visitorId"] } : {}),
+    // Checked again on the way out: this one becomes a link.
+    ...(isBuildUrl(d["buildUrl"]) ? { buildUrl: d["buildUrl"] } : {}),
+  };
 }

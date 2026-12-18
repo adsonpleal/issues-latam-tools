@@ -41,6 +41,11 @@
   box-sizing: border-box;
 }
 
+/* O rodapé fica preso embaixo: quem chega por Tab não pode parar atrás dele. */
+html {
+  scroll-padding-bottom: 3rem;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -216,9 +221,18 @@ a:focus-visible {
 
 /* --- Conteúdo ------------------------------------------------------------ */
 
+/* Em página curta o conteúdo estica, e o rodapé continua no fim da janela. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 .conteudo {
+  flex: 1 0 auto;
+  width: 100%;
   padding: 1.25rem;
-  min-height: 60vh;
 }
 
 .pagina-estreita {
@@ -965,15 +979,69 @@ input[type="file"]::file-selector-button {
 
 /* --- Rodapé -------------------------------------------------------------- */
 
+/* Preso embaixo como a barra de cima é em cima, e só o meio passa. Quem rola
+   continua sendo a página, não uma caixa no meio: só a posição da página o
+   navegador sabe guardar para o Voltar. */
 .site-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.25rem;
+  padding: 0.3rem 0.85rem;
+  background: var(--bg-elev);
   border-top: 1px solid var(--border);
-  padding: 1.25rem;
-  color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
 }
 
-.site-footer p {
-  margin: 0.2rem 0;
+.site-footer a {
+  color: var(--muted);
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+}
+
+/* --- Aviso de cookies ---------------------------------------------------- */
+
+/* O aviso vem do lt.js, igual para todos os sites; aqui ele veste a roupa deste.
+   Fica acima do rodapé preso, e os dois botões são o `.botao` comum: recusar
+   tem que ser tão visível quanto aceitar. */
+lt-consent::part(box) {
+  bottom: 3rem;
+  max-width: 34rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--raio);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+
+lt-consent::part(link) {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+lt-consent::part(link):hover {
+  text-decoration: underline;
+}
+
+lt-consent::part(button) {
+  min-height: 0;
+  padding: 0.4rem 0.9rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--raio);
+  color: var(--fg);
+  font-weight: 400;
+}
+
+lt-consent::part(button):hover {
+  background: var(--bg-inset);
 }
 
 @media (max-width: 640px) {
@@ -987,6 +1055,10 @@ input[type="file"]::file-selector-button {
 
   .topbar {
     padding: 0.65rem 0.85rem;
+  }
+
+  .site-footer {
+    column-gap: 0.9rem;
   }
 
   .campo-inline input[type="search"] {

@@ -10,6 +10,7 @@ import {
   type PreparedAttachment,
 } from "../../lib/issues";
 import { PROJECTS, REPORTABLE_SLUGS, isReportable, type Project } from "../../lib/projects";
+import { buildFromHash, visitorId } from "../../lib/report-context";
 import { FORM_ISSUE_TYPES, type IssueType } from "../../lib/status";
 import { AttachmentField } from "./AttachmentField";
 import { useSubmitIssue } from "./useSubmitIssue";
@@ -35,11 +36,18 @@ export function NewIssueForm() {
   const [contact, setContact] = useState("");
   const [attachments, setAttachments] = useState<PreparedAttachment[]>([]);
   const [honeypot, setHoneypot] = useState("");
+  const [build] = useState(() => buildFromHash(window.location.hash));
+  // The build is the simulator's: whoever changes the field to another tool leaves it behind.
+  const buildUrl = project === "simulador" ? build : null;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const id = await submit({ project, type, title, description, author, contact, attachments, honeypot });
-    if (id) navigate(`/t/${id}?novo=1`);
+    const visitor = visitorId();
+    const context = { ...(visitor ? { visitorId: visitor } : {}), ...(buildUrl ? { buildUrl } : {}) };
+    const id = await submit({ project, type, title, description, author, contact, attachments, context, honeypot });
+    if (!id) return;
+    window.lt?.track("report_submitted", { issueId: id, project, type });
+    navigate(`/t/${id}?novo=1`);
   }
 
   return (
@@ -107,6 +115,8 @@ export function NewIssueForm() {
       </div>
 
       <AttachmentField attachments={attachments} onChange={setAttachments} />
+
+      {buildUrl && <p className="campo-ajuda">{t.buildAttached}</p>}
 
       <div className="campo">
         <label htmlFor="autor">{t.fieldNick}</label>

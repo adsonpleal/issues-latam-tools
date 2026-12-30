@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.15.0
+
+- **`triage errors`** lists what broke for anybody on the sites, reported or not,
+  grouped by error and ordered by how many people it hit. The stack decides whose
+  error it is: browser extensions are counted apart, and so are pages left open
+  across a deploy.
+- **`triage context <id>` looks past the card.** It adds every error the reporter
+  hit in the last 30 days, says how many times in a row a button was pressed, and
+  finds the reporter of a card that kept no context through the event the form
+  sends.
+- The `check-board` skill: a check of the board always covers the logged errors
+  too. The triage manual asks each session what else went wrong for the reporter.
+
 ## 1.14.1
 
 - **The seed file no longer carries contacts.** `data/seed-issues.json` is
